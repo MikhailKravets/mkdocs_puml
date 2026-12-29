@@ -2,6 +2,7 @@ import re
 from mkdocs_puml.utils import sanitize_url
 
 C4_REGEX = re.compile(r"(!include(?:.+)(?:[Cc]4)(?:.+).puml)")
+START_DIAGRAM_RE = re.compile(r"^@start\w+")
 
 
 class Theme:
@@ -32,7 +33,9 @@ class Theme:
         url = self.url_for(theme)
 
         if len(with_c4) == 1:
-            if diagram.startswith("@startuml"):
+            # PlantUML supports many diagram types (@startuml, @startebnf,
+            # @startmindmap, ...). Keep the @start line first, then inject theme.
+            if START_DIAGRAM_RE.match(diagram):
                 head, _, tail = diagram.partition("\n")
             else:
                 head, tail = None, diagram
